@@ -51,18 +51,18 @@ const SITE = {
   },
 
   /* ---------- 사이트 이름 밑 바로가기 ---------- */
-  // 홈페이지 칸 순서와 같은 차례로 놓았어요
+  // 새싹이 도우미를 맨 앞에, 나머지는 홈페이지 칸 순서와 같은 차례로 놓았어요
   // link: "#칸이름" 은 홈페이지 안 칸으로, "https://..." 는 새 창으로, "chat" 은 새싹이 도우미 열기
   quick: {
     show: true,
     items: [
+      { icon: "🌱", label: "새싹이 도우미", link: "chat" },
       { icon: "🧑‍🏫", label: "교직원 소개", link: "#staffs" },
       { icon: "🗓️", label: "2027 프로그램", link: "#program" },
       { icon: "📋", label: "입학 안내", link: "#enroll" },
       { icon: "🎒", label: "입소대기 신청", link: "https://enter.childinfo.go.kr" },
       { icon: "💬", label: "자주 묻는 질문", link: "#faq" },
       { icon: "📍", label: "오시는 길", link: "#location" },
-      { icon: "🌱", label: "새싹이 도우미", link: "chat" },
     ],
   },
 
