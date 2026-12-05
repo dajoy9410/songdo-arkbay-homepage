@@ -1,0 +1,451 @@
+/* 홈페이지를 그려 주는 파일입니다. 내용은 content.js 에서 바꾸세요. (이 파일은 고치지 않아도 됩니다) */
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const S = SITE;
+const FULL = (S.subName || "") + S.name;   // 브라우저 탭·바닥글에 쓰는 전체 이름
+const tel = (n) => String(n).replace(/[^0-9]/g, "");
+const list = (a) => (Array.isArray(a) ? a : []);
+const on = (k) => S[k] && S[k].show;
+
+// 지도가 막히는 화면(예: 미리보기)에서는 지도 대신 안내 카드를 보여 줍니다
+document.addEventListener("securitypolicyviolation", (e) => {
+  if (/frame|child/.test(e.violatedDirective) && /google/.test(e.blockedURI)) showMapFallback();
+});
+function showMapFallback() {
+  const f = document.getElementById("gmap");
+  const fb = document.getElementById("mapFallback");
+  if (f) f.remove();
+  if (fb) fb.hidden = false;
+}
+
+function head(icon, title, text) {
+  return `<div class="sec-head reveal"><div class="icon">${icon}</div><h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ""}</div>`;
+}
+
+const sections = [];
+
+/* ---------- 맨 위 ---------- */
+const split = !!S.hero.character;
+sections.push({
+  id: "top", menu: "",
+  html: `<section class="hero${split ? " split" : ""}" id="top">
+    ${split ? "" : `<div class="hero-bg" style="background-image:url('${esc(S.hero.photo)}')"></div>`}
+    <div class="wrap">
+      <div class="hero-text">
+        <h1>${esc(S.hero.title)}</h1>
+        <p>${esc(S.hero.text)}</p>
+        ${list(S.hero.chips).length ? `<div class="chips">${S.hero.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
+        <div class="hero-btns">
+          ${on("enroll") ? `<a class="btn btn-main" href="#enroll">${esc(S.hero.button1)} 🌿</a>` : ""}
+          ${S.hero.button2 ? `<a class="btn btn-ghost" href="${esc(S.hero.button2Link || "#story")}">${esc(S.hero.button2)}</a>` : ""}
+        </div>
+      </div>
+      ${split ? `<div class="hero-char"><img src="${esc(S.hero.character)}" alt="${esc(FULL)} 캐릭터"></div>` : ""}
+    </div>
+    <a class="scroll-hint" href="#${on("day") ? "day" : "about"}" aria-label="아래로">⌄</a>
+  </section>`,
+});
+
+/* ---------- 우리의 하루 ---------- */
+if (on("day")) sections.push({
+  id: "day", menu: S.day.title, top: true,
+  html: `<section class="block" id="day"><div class="wrap">
+    ${head("🌱", S.day.title, S.day.text)}
+    ${list(S.day.cards).length
+      ? `<div class="day-cards">${S.day.cards.map((c) => `<div class="d-card reveal${c.photo ? "" : " no-photo"}">
+          ${c.photo ? `<img src="${esc(c.photo)}" alt="${esc(c.title)}">` : ""}
+          <div>${!c.photo && c.icon ? `<span class="d-icon">${esc(c.icon)}</span>` : ""}<h4>${esc(c.title)}</h4><p>${esc(c.text)}</p></div>
+        </div>`).join("")}</div>`
+      : `<div class="day-photos reveal">${list(S.day.photos).map((p) => `<img src="${esc(p)}" alt="">`).join("")}</div>
+         <div class="badges reveal">${list(S.day.badges).map((b) => `<span class="badge">${esc(b.icon)} ${esc(b.text)}</span>`).join("")}</div>`}
+  </div></section>`,
+});
+
+/* ---------- 연령별 성장 ---------- */
+if (on("growth")) sections.push({
+  id: "growth", menu: S.growth.title,
+  html: `<section class="block" id="growth"><div class="wrap">
+    ${head("🌱", S.growth.title, S.growth.text)}
+    ${S.growth.photo ? `<div class="growth-photo reveal zoomable" data-src="${esc(S.growth.photo)}" data-text="${esc(S.growth.title)}"><img src="${esc(S.growth.photo)}" alt="${esc(S.growth.title)}"></div>` : ""}
+    <div class="growth-cards">${list(S.growth.classes).map((c, i) => `<div class="g-card g${i} reveal">
+      <div class="g-top"><span class="g-age">${esc(c.age)}</span><span class="g-rooms">${esc(c.rooms)}</span></div>
+      <h4>${esc(c.name)}</h4><p class="g-motto">${esc(c.motto)}</p>
+      <dl><dt>발달 특성</dt><dd>${esc(c.trait)}</dd><dt>아크베이의 지원</dt><dd>${esc(c.care)}</dd></dl>
+    </div>`).join("")}</div>
+  </div></section>`,
+});
+
+/* ---------- 반 소개 · 교직원 ---------- */
+if (on("classes")) {
+  const who = (names) => {
+    const named = list(names).filter(Boolean);
+    return named.length ? named.map((n) => `${esc(n)} 선생님`).join(", ") : `담임교사 ${list(names).length}명`;
+  };
+  sections.push({
+    id: "classes", menu: "반 소개", top: true,
+    html: `<section class="block" id="classes"><div class="wrap">
+      ${head("🏫", S.classes.title, S.classes.text)}
+      <div class="staff reveal">${list(S.classes.staff).map((p) => `<div class="st">
+        <small>${esc(p.role)}</small><b>${p.name ? esc(p.name) : `${esc(p.count || 1)}명`}</b><span>${esc(p.text)}</span>
+      </div>`).join("")}</div>
+      <div class="rooms">${list(S.classes.rooms).map((r) => {
+        const ph = list(r.photos);
+        const gal = JSON.stringify(ph.map((src, i) => ({ src, text: `${r.name} (${i + 1}/${ph.length})` })));
+        return `<div class="room a${esc(String(r.age).replace(/[^0-9]/g, ""))} reveal">
+        ${ph.length ? `<div class="room-photo zoomable" data-src="${esc(ph[0])}" data-list="${esc(gal)}">
+          <img src="${esc(ph[0])}" alt="${esc(r.name)}">${ph.length > 1 ? `<span class="photo-count">사진 ${ph.length}장</span>` : ""}
+        </div>` : ""}
+        <div class="r-head"><span class="r-age">${esc(r.age)}</span><h4>${esc(r.name)}</h4></div>
+        <p class="ratio">${esc(r.ratio)}</p>
+        <p>${esc(r.text)}</p>
+        <p class="tch">${who(r.teachers)}</p>
+      </div>`;
+      }).join("")}</div>
+      ${S.classes.note ? `<p class="sec-note reveal">${esc(S.classes.note)}</p>` : ""}
+    </div></section>`,
+  });
+}
+
+/* ---------- 공간 둘러보기 ---------- */
+if (on("spaces")) sections.push({
+  id: "spaces", menu: S.spaces.title,
+  html: `<section class="block" id="spaces"><div class="wrap">
+    ${head("🧸", S.spaces.title, S.spaces.text)}
+    <div class="spaces">${list(S.spaces.items).map((it) => `<div class="sp reveal">
+      ${it.photo ? `<div class="sp-img zoomable" data-src="${esc(it.photo)}" data-text="${esc(it.name)}"><img src="${esc(it.photo)}" alt="${esc(it.name)}"></div>` : ""}
+      <div class="sp-body"><h4>${esc(it.name)}</h4><p>${esc(it.text)}</p></div>
+    </div>`).join("")}</div>
+  </div></section>`,
+});
+
+/* ---------- 어린이집 소개 ---------- */
+if (on("about")) sections.push({
+  id: "about", menu: S.about.title, top: true,
+  html: `<section class="block" id="about"><div class="wrap">
+    ${head("🏡", S.about.title)}
+    <div class="about">
+      <div class="about-photo reveal"><img src="${esc(S.about.photo)}" alt="${esc(FULL)}"></div>
+      <div class="reveal">
+        <h3>${esc(S.about.headline)}</h3>
+        <p class="greet">${esc(S.about.greeting)}</p>
+        <p class="sign">— ${esc(S.about.sign)}</p>
+        <div class="highlights">${list(S.about.highlights).map((h) => `<div class="hl"><b>${esc(h.big)}</b><span>${esc(h.small)}</span></div>`).join("")}</div>
+      </div>
+    </div>
+  </div></section>`,
+});
+
+/* ---------- 사계절 ---------- */
+let seasonStart = 0;
+if (on("seasons")) {
+  const items = list(S.seasons.items);
+  // 4장이 봄·여름·가을·겨울 순서면 오늘 날짜의 계절부터 보여 줍니다
+  if (items.length === 4) seasonStart = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][new Date().getMonth()];
+  const it = items[seasonStart];
+  sections.push({
+    id: "seasons", menu: "",
+    html: `<section class="block" id="seasons"><div class="wrap">
+      ${head("🍃", S.seasons.title, S.seasons.text)}
+      <div class="season-tabs reveal" role="tablist">${items.map((x, i) => `<button type="button" role="tab" class="s-tab${i === seasonStart ? " on" : ""}" data-i="${i}" aria-selected="${i === seasonStart}">${esc(x.icon)} ${esc(x.name)}</button>`).join("")}</div>
+      <figure class="season-view reveal">
+        <div class="zoomable" id="seasonBox" data-src="${esc(it.photo)}" data-text="${esc(it.name + " · " + it.text)}">
+          <img id="seasonImg" src="${esc(it.photo)}" alt="${esc(it.name)} 전경">
+          <span class="zoom-hint">크게 보기 ⤢</span>
+        </div>
+        <figcaption id="seasonCap"><b>${esc(it.icon)} ${esc(it.name)}</b> ${esc(it.text)}</figcaption>
+      </figure>
+    </div></section>`,
+  });
+}
+
+/* ---------- 2027학년도 프로그램 ---------- */
+if (on("program")) sections.push({
+  id: "program", menu: "2027 프로그램", top: true,
+  html: `<section class="block" id="program"><div class="wrap">
+    ${head("✨", S.program.title)}
+    ${S.program.headline ? `<p class="quote reveal">${esc(S.program.headline)}</p>` : ""}
+    ${S.program.text ? `<p class="edu-text reveal">${esc(S.program.text)}</p>` : ""}
+    <div class="pg-grid">${list(S.program.items).map((it) => `<div class="pg reveal">
+      <span class="tag">${esc(it.tag)}</span>
+      <h4>${esc(it.name)}</h4>
+      <p class="sub">${esc(it.title)}</p>
+      <p class="pg-text">${esc(it.text)}</p>
+      <ol>${list(it.points).map((p) => `<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join("")}</ol>
+    </div>`).join("")}</div>
+    ${S.program.note ? `<p class="sec-note reveal">${esc(S.program.note)}</p>` : ""}
+  </div></section>`,
+});
+
+/* ---------- 보육이야기 (특색 프로그램) ---------- */
+if (on("edu")) sections.push({
+  id: "edu", menu: S.edu.title, top: true,
+  html: `<section class="block" id="edu"><div class="wrap">
+    ${head("🌳", S.edu.title)}
+    <p class="quote reveal">${esc(S.edu.quote)}</p>
+    <p class="edu-text reveal">${esc(S.edu.text)}</p>
+    <div class="programs">${list(S.edu.programs).map((p) => `<div class="prog reveal">
+      <div class="prog-img">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(p.icon)}</div>
+      <div class="prog-body"><h4>${esc(p.name)}${p.age ? ` <small>(${esc(p.age)})</small>` : ""}</h4><p>${esc(p.text)}</p></div>
+    </div>`).join("")}</div>
+  </div></section>`,
+});
+
+/* ---------- 주간 식단표 ---------- */
+if (on("meals")) sections.push({
+  id: "meals", menu: "식단표",
+  html: `<section class="block" id="meals"><div class="wrap">
+    ${head("🍚", S.meals.title, S.meals.text)}
+    ${list(S.meals.tags).length ? `<div class="meal-tags reveal">${S.meals.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+    ${S.meals.week ? `<p class="week reveal">${esc(S.meals.week)}</p>` : ""}
+    ${S.meals.update ? `<p class="update reveal"><span>🔄 ${esc(S.meals.update)}</span></p>` : ""}
+    <div class="meals">${list(S.meals.days).map((d) => `<div class="meal reveal">
+      <h4>${esc(d.day)}<small>${esc(d.date)}</small></h4>
+      <dl>
+        <dt>오전 간식</dt><dd>${esc(d.am)}</dd>
+        <dt>점심</dt><dd class="lunch">${list(d.lunch).map((x) => `<span>${esc(x)}</span>`).join("")}</dd>
+        <dt>오후 간식</dt><dd>${esc(d.pm)}</dd>
+      </dl>
+    </div>`).join("")}</div>
+    ${list(S.meals.origin).length ? `<div class="origin-card reveal">
+      <h4>${esc(S.meals.originTitle || "원산지 표시")}</h4>
+      <div class="origin">${S.meals.origin.map(([a, b]) => `<div><span>${esc(a)}</span><b${b ? "" : ' class="todo"'}>${b ? esc(b) : "확인 후 입력"}</b></div>`).join("")}</div>
+    </div>` : ""}
+    ${S.meals.note ? `<p class="sec-note reveal">${esc(S.meals.note)}</p>` : ""}
+  </div></section>`,
+});
+
+/* ---------- 하루 일과 ---------- */
+if (on("routine")) sections.push({
+  id: "routine", menu: "하루 일과",
+  html: `<section class="block" id="routine"><div class="wrap">
+    ${head("⏰", S.routine.title)}
+    <div class="routine">${list(S.routine.items).map((r) => `<div class="r-item reveal">
+      <div class="r-time">${esc(r.time)}</div><div class="r-dot"></div>
+      <div class="r-body"><b>${esc(r.name)}</b><p>${esc(r.text)}</p></div>
+    </div>`).join("")}</div>
+  </div></section>`,
+});
+
+/* ---------- 부모님과 함께 ---------- */
+if (on("family")) sections.push({
+  id: "family", menu: "부모님과 함께",
+  html: `<section class="block" id="family"><div class="wrap">
+    ${head("🤝", S.family.title, S.family.text)}
+    <div class="family">${list(S.family.items).map((it) => `<div class="fm reveal${it.photo ? " zoomable" : ""}"${it.photo ? ` data-src="${esc(it.photo)}" data-text="${esc(it.text)}"` : ""}>
+      <div class="fm-img">${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(it.text)}">` : esc(it.icon)}</div>
+      <p>${esc(it.text)}</p>
+    </div>`).join("")}</div>
+  </div></section>`,
+});
+
+/* ---------- 오늘의 풍경 ---------- */
+if (on("story")) sections.push({
+  id: "story", menu: S.story.title,
+  html: `<section class="block" id="story"><div class="wrap">
+    ${head("📷", S.story.title)}
+    <div class="stories">${list(S.story.items).map((it) => `<div class="story reveal" data-src="${esc(it.photo)}" data-text="${esc(it.text)}">
+      <img src="${esc(it.photo)}" alt="${esc(it.text)}"><p>${esc(it.text)}</p></div>`).join("")}</div>
+    ${S.story.moreLink ? `<div class="more"><a class="btn btn-main" href="${esc(S.story.moreLink)}" target="_blank" rel="noopener">${esc(S.story.moreText)}</a></div>` : ""}
+  </div></section>`,
+});
+
+/* ---------- 입학 안내 ---------- */
+if (on("enroll")) sections.push({
+  id: "enroll", menu: S.enroll.title, top: true,
+  html: `<section class="block" id="enroll"><div class="wrap">
+    ${head("🎒", S.enroll.title)}
+    <div class="enroll">
+      <div class="e-card reveal"><h4>보육 시간</h4>
+        <div class="hours">${list(S.enroll.hours).map((h) => `<div><span>${esc(h.name)}</span><b>${esc(h.time)}</b></div>`).join("")}</div>
+      </div>
+      <div class="e-card reveal"><h4>입소 절차</h4>
+        <div class="steps">${list(S.enroll.steps).map((s) => `<span class="step">${esc(s)}</span>`).join('<span class="arrow">›</span>')}</div>
+        <p class="e-note">${esc(S.enroll.note)}</p>
+        <div class="call">
+          ${S.phone ? `<a class="btn btn-main" href="tel:${tel(S.phone)}">📞 ${esc(S.phone)}</a>` : ""}
+          ${S.phone2 ? `<a class="btn btn-ghost" style="border:1px solid var(--line)" href="tel:${tel(S.phone2)}">💬 ${esc(S.phone2Label || "")} ${esc(S.phone2)}</a>` : ""}
+          ${S.links.waitlist ? `<a class="btn btn-ghost" style="border:1px solid var(--line)" href="${esc(S.links.waitlist)}" target="_blank" rel="noopener">입소대기 신청</a>` : ""}
+        </div>
+      </div>
+    </div>
+  </div></section>`,
+});
+
+/* ---------- 보육료 · 필요경비 ---------- */
+if (on("fees")) {
+  const table = (rows) => `<table class="fee">${list(rows).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table>`;
+  sections.push({
+    id: "fees", menu: "보육료",
+    html: `<section class="block" id="fees"><div class="wrap">
+      ${head("💳", S.fees.title, S.fees.text)}
+      <div class="fees${list(S.fees.costs).length ? "" : " one"}">
+        ${list(S.fees.costs).length ? `<div class="fee-card reveal"><h4>${esc(S.fees.costTitle)}</h4>${table(S.fees.costs)}<p class="small">${esc(S.fees.costNote)}</p></div>` : ""}
+        <div class="fee-card reveal"><h4>${esc(S.fees.attendTitle)}</h4>${table(S.fees.attend)}<p class="small">${esc(S.fees.attendNote)}</p></div>
+      </div>
+    </div></section>`,
+  });
+}
+
+/* ---------- 자주 묻는 질문 ---------- */
+if (on("faq")) sections.push({
+  id: "faq", menu: "자주 묻는 질문",
+  html: `<section class="block" id="faq"><div class="wrap">
+    ${head("💬", S.faq.title, S.faq.text)}
+    <div class="faq">${list(S.faq.items).map((q) => `<details class="reveal"><summary>${esc(q.q)}</summary><p>${esc(q.a)}</p></details>`).join("")}</div>
+  </div></section>`,
+});
+
+/* ---------- 오시는 길 (구글 지도) ---------- */
+if (on("location")) {
+  const q = encodeURIComponent(S.mapAddress || S.address);
+  const gmap = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  sections.push({
+    id: "location", menu: S.location.title, top: true,
+    html: `<section class="block" id="location"><div class="wrap">
+      ${head("📍", S.location.title, S.location.text)}
+      <div class="loc">
+        ${S.location.mapImage ? `<a class="map map-img reveal" href="${esc(S.location.mapLink || gmap)}" target="_blank" rel="noopener" aria-label="지도 크게 보기">
+          <img src="${esc(S.location.mapImage)}" alt="${esc(FULL)} 위치 지도">
+          <span class="map-open">지도 크게 보기 ↗</span>
+        </a>` : S.location.showMap ? `<div class="map reveal">
+          <iframe id="gmap" loading="lazy" src="https://www.google.com/maps?q=${q}&z=17&hl=ko&output=embed" title="구글 지도" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <div class="map-fallback" id="mapFallback" hidden>
+            <div class="pin">📍</div>
+            <b>${esc(S.address)}</b>
+            <p>지도를 불러오지 못했어요.<br>아래 단추를 누르면 구글 지도에서 바로 볼 수 있어요.</p>
+            <a class="btn btn-main" href="${gmap}" target="_blank" rel="noopener">구글 지도에서 보기</a>
+          </div>
+        </div>` : ""}
+        <div class="loc-info reveal">
+          <div class="loc-row"><small>주소</small><b>${esc(S.address)}</b></div>
+          <div class="loc-row"><small>전화</small><b>${esc(S.phone)}</b></div>
+          ${S.phone2 ? `<div class="loc-row"><small>${esc(S.phone2Label || "연락처")}</small><b>${esc(S.phone2)}</b></div>` : ""}
+          <div class="map-links">
+            <a href="${gmap}" target="_blank" rel="noopener">구글 지도로 보기</a>
+            <a href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵으로 보기</a>
+            <a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버지도로 보기</a>
+          </div>
+        </div>
+      </div>
+    </div></section>`,
+  });
+}
+
+/* ---------- 화면에 그리기 ---------- */
+document.getElementById("main").innerHTML = sections.map((s) => s.html).join("");
+document.getElementById("navList").innerHTML = sections.filter((s) => s.menu)
+  .map((s) => `<li${s.top ? ' class="top"' : ""}><a href="#${s.id}">${esc(s.menu)}</a></li>`).join("");
+
+document.title = FULL;
+document.querySelector('meta[name="description"]').content = S.description;
+document.querySelector('meta[property="og:title"]').content = FULL;
+document.querySelector('meta[property="og:description"]').content = S.description;
+document.getElementById("brandName").textContent = [S.subName, S.name].filter(Boolean).join(" ");
+document.getElementById("brandSub").textContent = "";
+if (S.logo) {
+  const bl = document.getElementById("brandLogo");
+  bl.classList.add("img");
+  bl.innerHTML = `<img src="${esc(S.logo)}" alt="">`;
+}
+
+document.getElementById("footName").textContent = FULL;
+document.getElementById("footInfo").innerHTML = `${esc(S.address)}<br>☎ ${esc(S.phone)}${S.phone2 ? ` · ${esc(S.phone2Label || "")} ${esc(S.phone2)}` : ""}`;
+document.getElementById("footCopy").textContent = `© ${new Date().getFullYear()} ${FULL}`;
+const linkNames = { blog: "블로그", instagram: "인스타그램", cafe: "카페·밴드", waitlist: "입소대기 신청" };
+document.getElementById("footLinks").innerHTML = Object.entries(S.links)
+  .filter(([, u]) => u)
+  .map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${linkNames[k] || k}</a>`)
+  .join("");
+
+/* ---------- 움직임 ---------- */
+const header = document.getElementById("header");
+const onScroll = () => header.classList.toggle("solid", split || window.scrollY > 60);
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+const nav = document.getElementById("nav");
+const menuBtn = document.getElementById("menuBtn");
+menuBtn.setAttribute("aria-label", "전체 메뉴");
+menuBtn.addEventListener("click", () => {
+  const open = nav.classList.toggle("open");
+  menuBtn.textContent = open ? "✕" : "☰";
+  header.classList.add("solid");
+});
+nav.addEventListener("click", (e) => {
+  if (e.target.tagName === "A") { nav.classList.remove("open"); menuBtn.textContent = "☰"; }
+});
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("on"); io.unobserve(en.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+/* 크게 보기 (여러 장이면 ‹ › 로 넘겨 보기) */
+const lb = document.getElementById("lightbox");
+lb.insertAdjacentHTML("beforeend", `<span class="lb-count"></span><button type="button" class="lb-btn lb-prev" aria-label="이전 사진">‹</button><button type="button" class="lb-btn lb-next" aria-label="다음 사진">›</button>`);
+let lbList = [], lbIdx = 0;
+const showLB = () => {
+  const it = lbList[lbIdx];
+  lb.querySelector("img").src = it.src;
+  lb.querySelector("p").textContent = it.text || "";
+  const many = lbList.length > 1;
+  lb.querySelector(".lb-prev").hidden = !many;
+  lb.querySelector(".lb-next").hidden = !many;
+  lb.querySelector(".lb-count").textContent = many ? `${lbIdx + 1} / ${lbList.length}` : "";
+};
+const openLB = (src, text, listJson) => {
+  let items = [];
+  try { items = listJson ? JSON.parse(listJson) : []; } catch (e) { items = []; }
+  lbList = items.length ? items : [{ src, text }];
+  lbIdx = Math.max(0, lbList.findIndex((x) => x.src === src));
+  showLB();
+  lb.classList.add("open");
+};
+const stepLB = (d) => { lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLB(); };
+document.querySelectorAll(".story, .zoomable").forEach((el) => el.addEventListener("click", () => openLB(el.dataset.src, el.dataset.text, el.dataset.list)));
+lb.querySelector(".lb-prev").addEventListener("click", (e) => { e.stopPropagation(); stepLB(-1); });
+lb.querySelector(".lb-next").addEventListener("click", (e) => { e.stopPropagation(); stepLB(1); });
+lb.addEventListener("click", () => lb.classList.remove("open"));
+document.addEventListener("keydown", (e) => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") lb.classList.remove("open");
+  if (e.key === "ArrowLeft" && lbList.length > 1) stepLB(-1);
+  if (e.key === "ArrowRight" && lbList.length > 1) stepLB(1);
+});
+
+/* 사계절 단추 */
+if (on("seasons")) {
+  const items = list(S.seasons.items);
+  items.forEach((it) => { const im = new Image(); im.src = it.photo; });   // 미리 불러 두기
+  const img = document.getElementById("seasonImg");
+  const box = document.getElementById("seasonBox");
+  const cap = document.getElementById("seasonCap");
+  document.querySelectorAll(".s-tab").forEach((btn) => btn.addEventListener("click", () => {
+    const it = items[+btn.dataset.i];
+    document.querySelectorAll(".s-tab").forEach((b) => { b.classList.toggle("on", b === btn); b.setAttribute("aria-selected", b === btn); });
+    img.classList.add("fade");
+    setTimeout(() => {
+      img.src = it.photo; img.alt = `${it.name} 전경`;
+      box.dataset.src = it.photo; box.dataset.text = `${it.name} · ${it.text}`;
+      cap.innerHTML = `<b>${esc(it.icon)} ${esc(it.name)}</b> ${esc(it.text)}`;
+      img.classList.remove("fade");
+    }, 220);
+  }));
+}
+
+/* 마우스를 따라다니는 캐릭터 (마우스가 있는 컴퓨터에서만) */
+if (S.cursor && window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const buddy = document.createElement("img");
+  buddy.src = S.cursor; buddy.alt = ""; buddy.className = "cursor-buddy" + (S.cursorRound ? " round" : "");
+  document.body.appendChild(buddy);
+  let tx = -100, ty = -100, x = -100, y = -100;
+  window.addEventListener("mousemove", (e) => { tx = e.clientX + 18; ty = e.clientY + 18; buddy.classList.add("show"); }, { passive: true });
+  document.addEventListener("mouseleave", () => buddy.classList.remove("show"));
+  const follow = () => {
+    x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+    buddy.style.transform = `translate(${x}px, ${y}px)`;
+    requestAnimationFrame(follow);
+  };
+  follow();
+}
