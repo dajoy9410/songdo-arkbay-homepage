@@ -13,6 +13,13 @@
    ===================================================================== */
 
 const SITE = {
+  /* ---------- 화면 오른쪽 아래에서 손 흔드는 아이들 ---------- */
+  greeter: {
+    show: true,
+    kids: ["images/kid-1-boy.webp", "images/kid-1-girl.webp"],
+    text: "안녕하세요!",          // 말풍선 글자 (없으면 "" 로)
+  },
+
   /* ---------- 기본 정보 ---------- */
   name: "송도아크베이어린이집",          // 어린이집 이름
   subName: "국공립",                    // 이름 앞 글자 (없으면 "" 로 비워두기)
@@ -28,8 +35,18 @@ const SITE = {
 
   /* ---------- 맨 위 ---------- */
   hero: {
-    photo: "images/hero.jpg",            // character 를 비우면 이 사진이 화면 가득 나옵니다
-    character: "images/char-sign.jpg",   // 오른쪽 캐릭터 그림 (없으면 "" 로)
+    // 맨 위 슬라이드 사진. 슬라이드를 끄려면 slides: [] 로 비우세요
+    slides: [
+      { photo: "images/main-spring.jpg", alt: "봄, 어린이집 앞 잔디밭에서 인사하는 아이들" },
+      { photo: "images/main-summer.jpg", alt: "여름, 어린이집 마당에서 웃는 아이들" },
+      { photo: "images/main-autumn.jpg", alt: "가을, 단풍 든 마당에서 손 흔드는 아이들" },
+      { photo: "images/main-winter.jpg", alt: "겨울, 눈 쌓인 마당에서 노는 아이들" },
+    ],
+    slideStyle: "side",                  // "side" = 글 옆 액자 안에서 넘어가기, "full" = 화면 가득
+    slidesBySeason: true,                // 봄·여름·가을·겨울 4장이면 오늘 계절 사진부터 보여 줘요
+    slideSeconds: 5,                     // 한 장이 보이는 시간 (초)
+    photo: "images/hero.jpg",            // 슬라이드도 캐릭터도 없을 때 화면 가득 나오는 사진
+    character: "images/char-sign.jpg",   // 슬라이드가 없을 때 오른쪽에 나오는 캐릭터 그림
     title: "놀이로 자라는 아이들,\n따뜻하게 피어나는 하루",   // \n 은 줄바꿈
     text: "스스로 탐색하는 놀이와 몸으로 느끼는 경험이 아이의 첫 배움이 됩니다.\n아크베이는 아이의 속도에 맞춘 하루를 가정과 함께 만들어 갑니다.",
     chips: ["2025. 7 개원", "0·1·2세 영아전문", "반 구성 0세 2반 · 1세 2반 · 2세 1반", "평일 07:30 ~ 19:30"],
@@ -56,20 +73,20 @@ const SITE = {
     show: true,
     title: "연령별 성장",
     text: "아이가 자라는 만큼 이름도 자랍니다.\n0세 도담·소담반에서 첫 만남을 시작해, 1세 나래·슬기반에서 호기심을 키우고,\n2세 별하반에서 씩씩하게 자라나는 아크베이의 3년입니다.",
-    photo: "images/growth.jpg",
+    photo: "",   // 제목 아래 큰 그림 (넣으려면 "images/growth.jpg")
     classes: [
       {
-        age: "0세반", rooms: "도담반 · 소담반", name: "씨앗이", motto: "세상과 처음 만나는 소중한 시작",
+        age: "0세반", rooms: "도담반 · 소담반", name: "씨앗이", kids: ["images/kid-0-crawl.webp", "images/kid-0-sit.webp"], motto: "세상과 처음 만나는 소중한 시작",
         trait: "엄마·아빠와의 애착을 바탕으로 정서가 안정되는 때예요. 보고, 듣고, 만지는 감각으로 세상을 처음 만납니다.",
         care: "선생님과 1:1로 눈을 맞추고, 아이마다 다른 수유·수면·배변 리듬을 그대로 존중해요. 기고 만지며 마음껏 탐색할 수 있는 안전하고 포근한 환경을 만들어 줍니다.",
       },
       {
-        age: "1세반", rooms: "나래반 · 슬기반", name: "새싹이", motto: "놀이로 호기심이 자라는 시기",
+        age: "1세반", rooms: "나래반 · 슬기반", name: "새싹이", kids: ["images/kid-1-boy.webp", "images/kid-1-girl.webp"], motto: "놀이로 호기심이 자라는 시기",
         trait: "대근육과 소근육이 쑥쑥 자라고 말로 표현하는 힘이 늘어요. 세상 모든 것이 궁금한 때입니다.",
         care: "스스로 탐색하고 표현할 수 있는 놀이 중심 환경을 꾸리고, 아이의 표현에 긍정적으로 응답하며 상호작용을 넓혀 줍니다.",
       },
       {
-        age: "2세반", rooms: "별하반", name: "나무리", motto: "스스로 탐색하고 씩씩하게 성장하는 시기",
+        age: "2세반", rooms: "별하반", name: "나무리", kids: ["images/kid-2-boy.webp", "images/kid-2-girl.webp"], motto: "스스로 탐색하고 씩씩하게 성장하는 시기",
         trait: "자율성이 커지고 또래와 어울려 놀이하며, 생각하는 힘이 한 단계 넓어지는 시기예요.",
         care: "\"내가 해냈어요\"의 성취감을 격려하고 또래를 배려하는 마음을 함께 키워요. 아이마다 다른 수준에 맞춰 1:1로 인지 발달을 돕습니다.",
       },
@@ -85,9 +102,6 @@ const SITE = {
     text: "0세 두 반에서 시작해 2세 한 반까지, 다섯 반이 함께합니다.\n어릴수록 더 촘촘하게, 반마다 아이 수에 맞춘 교사 배치로 하루를 함께해요.",
     staff: [
       { role: "원장", name: "이미선", text: "어린이집 운영 총괄" },
-      { role: "오전 보조교사", count: 2, text: "오전 놀이 · 돌봄 지원" },
-      { role: "오후통합보육 교사", count: 1, text: "16:00 ~ 19:30 돌봄" },
-      { role: "조리사", count: 1, text: "급식·간식 조리 · 위생 관리" },
     ],
     rooms: [
       { age: "0세", name: "도담반", ratio: "교사 1 : 영아 3", teachers: ["", ""], photos: ["images/dodam-room.jpg"], text: "첫 만남의 반. 기고 만지며 세상을 처음 알아가는 아이들을 한 명 한 명 눈을 맞추며 돌봅니다." },

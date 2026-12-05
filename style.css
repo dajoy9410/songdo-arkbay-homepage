@@ -174,6 +174,34 @@ footer b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px; co
 .f-links a:hover { background: #4a443d; }
 .copy { margin-top: 10px; opacity: .6; font-size: 13px; }
 
+/* 맨 위: 사진이 넘어가는 슬라이드 */
+.hero-slides { position: absolute; inset: 0; overflow: hidden; }
+.hs { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transform: scale(1.06); transition: opacity 1.2s ease; }
+.hs.on { opacity: 1; animation: heroZoom 7s ease-out forwards; }
+.hero.slides .wrap { padding-top: 40px; }
+.hero.slides::after { background: linear-gradient(90deg, rgba(20,24,18,.62) 0%, rgba(20,24,18,.38) 50%, rgba(20,24,18,.08) 100%), linear-gradient(0deg, rgba(20,24,18,.35) 0%, rgba(20,24,18,0) 30%); }
+.hero.slides p { text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+.hs-btn { position: absolute; top: 50%; z-index: 3; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.75); color: var(--text); font-size: 28px; line-height: 1; cursor: pointer; transition: background .2s; }
+.hs-btn:hover { background: #fff; }
+.hs-prev { left: 18px; }
+.hs-next { right: 18px; }
+.hs-dots { position: absolute; z-index: 3; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; gap: 8px; }
+.hs-dots button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,.55); cursor: pointer; transition: width .3s, background .3s; }
+.hs-dots button.on { width: 28px; background: #fff; }
+
+/* 맨 위: 글 옆 액자 안에서 넘어가는 슬라이드 */
+.hero.split.slides-side .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: 40px; }
+.hero.split.slides-side h1 { font-size: clamp(28px, 3.3vw, 44px); }
+.hero-slider { position: relative; inset: auto; aspect-ratio: 3 / 2; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(60, 90, 50, .15); }
+.hero-slider .hs { transform: scale(1.02); }
+.hero-slider .hs.on { animation: none; transform: scale(1); transition: opacity 1.2s ease, transform 6s ease-out; }
+.hero-slider .hs-btn { width: 38px; height: 38px; font-size: 24px; background: rgba(255,255,255,.85); }
+.hero-slider .hs-prev { left: 10px; }
+.hero-slider .hs-next { right: 10px; }
+.hero-slider .hs-dots { bottom: 14px; }
+.hero-slider .hs-dots button { background: rgba(255,255,255,.7); box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.hero-slider .hs-dots button.on { background: #fff; }
+
 /* 맨 위: 글자와 캐릭터가 나란히 */
 .hero.split { height: auto; min-height: 100vh; max-height: none; padding: 104px 0 90px; background: var(--bg); }
 .hero.split::after { display: none; }
@@ -203,6 +231,27 @@ footer b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px; co
 .g-card dt { font-weight: 700; color: var(--main); margin-top: 12px; font-size: 14px; }
 .g0 dt { color: #9a7552; }
 .g-card dd { color: var(--text-soft); }
+
+/* 연령별 성장: 반마다 아이 캐릭터 */
+.g-kids { display: flex; justify-content: center; align-items: flex-end; height: 140px; margin: -6px -6px 16px; padding-top: 10px; border-radius: 18px; background: var(--main-soft); overflow: hidden; }
+.g0 .g-kids { background: #f3ebe0; }
+.g-kids img { height: 118px; width: auto; margin: 0 10px; animation: kidBob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes kidBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+
+/* 화면 오른쪽 아래에서 손 흔드는 아이들 */
+.greeter { position: fixed; right: 14px; bottom: 0; z-index: 60; display: block; transform: translateY(110%); transition: transform .8s cubic-bezier(.2, .9, .3, 1.2); }
+.greeter.show { transform: translateY(8px); }
+.gr-kids { display: flex; align-items: flex-end; }
+.gr-k { height: 118px; width: auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,.15)); transform-origin: 50% 100%; }
+.gr-k0 { animation: kidWave 1.6s ease-in-out infinite; }
+.gr-k1 { margin-left: 10px; animation: kidHop 2.2s ease-in-out infinite; }
+@keyframes kidWave { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes kidHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+.gr-bubble { position: absolute; right: 70px; top: -30px; white-space: nowrap; background: #fff; color: var(--main); font-family: "Jua", sans-serif; font-size: 16px; padding: 6px 14px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.12); animation: bubble 4s ease-in-out infinite; }
+.gr-bubble::after { content: ""; position: absolute; right: 22px; bottom: -6px; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); }
+@keyframes bubble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.greeter:hover .gr-k { animation-duration: .8s; }
+@media (prefers-reduced-motion: reduce) { .g-kids img, .gr-k, .gr-bubble { animation: none; } }
 
 /* 사계절 */
 .season-tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
@@ -254,7 +303,8 @@ nav.open a:hover { background: var(--main-soft); color: var(--main); }
 .d-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 14px; border-radius: 16px; background: var(--main-soft); font-size: 24px; }
 
 /* 반 소개 · 교직원 */
-.staff { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+.staff { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 22px; }
+.staff .st { flex: 0 1 240px; }
 .st { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 14px; text-align: center; }
 .st small { display: block; font-size: 14px; color: var(--text-soft); }
 .st b { display: block; margin: 2px 0; font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px; color: var(--main); }
@@ -382,8 +432,22 @@ table.fee { width: 100%; border-collapse: collapse; margin-top: 8px; }
   .r-time { font-size: 17px; }
   .e-card { padding: 24px 20px; }
   .hero.split { padding: 88px 0 70px; }
+  .gr-k { height: 78px; }
+  .gr-k1 { margin-left: 6px; }
+  .gr-bubble { font-size: 13px; padding: 4px 10px; right: 44px; top: -24px; }
+  .greeter { right: 6px; }
+  .hero.slides { height: auto; max-height: none; min-height: 92vh; padding: 100px 0 130px; align-items: flex-end; }
+  .hero.slides::after { background: linear-gradient(0deg, rgba(20,24,18,.72) 0%, rgba(20,24,18,.45) 55%, rgba(20,24,18,.25) 100%); }
+  .hero.slides .wrap { padding-top: 0; }
+  .hero.slides .chips span { font-size: 13px; padding: 5px 11px; }
+  .hs-btn { display: none; }
+  .hs-dots { bottom: 78px; }
   .hero.split .wrap { grid-template-columns: 1fr; gap: 8px; }
   .hero-char { order: -1; }
+  .hero-slider { order: -1; border-radius: 20px; }
+  .hero.split.slides-side .wrap { grid-template-columns: 1fr; gap: 22px; }
+  .hero.split.slides-side h1 { font-size: clamp(26px, 7.4vw, 34px); }
+  .hero-slider .hs-btn { display: none; }
   .hero-char img { max-width: 320px; }
   .growth-cards { grid-template-columns: 1fr; }
   .s-tab { padding: 9px 18px; font-size: 16px; }

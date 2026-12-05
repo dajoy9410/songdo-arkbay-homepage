@@ -25,11 +25,24 @@ function head(icon, title, text) {
 const sections = [];
 
 /* ---------- 맨 위 ---------- */
-const split = !!S.hero.character;
+// slides 가 있으면 사진이 넘어가는 슬라이드, 없으면 캐릭터(나란히) 또는 사진 한 장
+const slides = list(S.hero.slides).filter((x) => x && x.photo);
+const heroMode = slides.length ? "slides" : S.hero.character ? "split" : "photo";
+const sideSlides = heroMode === "slides" && S.hero.slideStyle !== "full";
+const split = heroMode !== "photo";          // 머리 메뉴를 처음부터 흰 바탕으로
+const slideStart = slides.length === 4 && S.hero.slidesBySeason ? [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][new Date().getMonth()] : 0;
+const slideBox = () => `
+  ${slides.map((x, i) => `<div class="hs${i === slideStart ? " on" : ""}" role="img" aria-label="${esc(x.alt || "")}" style="background-image:url('${esc(x.photo)}')"></div>`).join("")}
+  ${slides.length > 1 ? `
+    <button type="button" class="hs-btn hs-prev" aria-label="이전 사진">‹</button>
+    <button type="button" class="hs-btn hs-next" aria-label="다음 사진">›</button>
+    <div class="hs-dots">${slides.map((x, i) => `<button type="button" class="${i === slideStart ? "on" : ""}" data-i="${i}" aria-label="${i + 1}번째 사진"></button>`).join("")}</div>` : ""}`;
+const heroClass = heroMode === "split" ? " split" : heroMode === "slides" ? (sideSlides ? " split slides-side" : " slides") : "";
 sections.push({
   id: "top", menu: "",
-  html: `<section class="hero${split ? " split" : ""}" id="top">
-    ${split ? "" : `<div class="hero-bg" style="background-image:url('${esc(S.hero.photo)}')"></div>`}
+  html: `<section class="hero${heroClass}" id="top">
+    ${heroMode === "photo" ? `<div class="hero-bg" style="background-image:url('${esc(S.hero.photo)}')"></div>` : ""}
+    ${heroMode === "slides" && !sideSlides ? `<div class="hero-slides">${slideBox()}</div>` : ""}
     <div class="wrap">
       <div class="hero-text">
         <h1>${esc(S.hero.title)}</h1>
@@ -40,7 +53,8 @@ sections.push({
           ${S.hero.button2 ? `<a class="btn btn-ghost" href="${esc(S.hero.button2Link || "#story")}">${esc(S.hero.button2)}</a>` : ""}
         </div>
       </div>
-      ${split ? `<div class="hero-char"><img src="${esc(S.hero.character)}" alt="${esc(FULL)} 캐릭터"></div>` : ""}
+      ${heroMode === "split" ? `<div class="hero-char"><img src="${esc(S.hero.character)}" alt="${esc(FULL)} 캐릭터"></div>` : ""}
+      ${sideSlides ? `<div class="hero-slider hero-slides">${slideBox()}</div>` : ""}
     </div>
     <a class="scroll-hint" href="#${on("day") ? "day" : "about"}" aria-label="아래로">⌄</a>
   </section>`,
@@ -68,6 +82,7 @@ if (on("growth")) sections.push({
     ${head("🌱", S.growth.title, S.growth.text)}
     ${S.growth.photo ? `<div class="growth-photo reveal zoomable" data-src="${esc(S.growth.photo)}" data-text="${esc(S.growth.title)}"><img src="${esc(S.growth.photo)}" alt="${esc(S.growth.title)}"></div>` : ""}
     <div class="growth-cards">${list(S.growth.classes).map((c, i) => `<div class="g-card g${i} reveal">
+      ${list(c.kids).length ? `<div class="g-kids">${c.kids.map((k, j) => `<img src="${esc(k)}" alt="" style="animation-delay:${(i * 0.4 + j * 0.7).toFixed(1)}s">`).join("")}</div>` : ""}
       <div class="g-top"><span class="g-age">${esc(c.age)}</span><span class="g-rooms">${esc(c.rooms)}</span></div>
       <h4>${esc(c.name)}</h4><p class="g-motto">${esc(c.motto)}</p>
       <dl><dt>발달 특성</dt><dd>${esc(c.trait)}</dd><dt>아크베이의 지원</dt><dd>${esc(c.care)}</dd></dl>
@@ -413,6 +428,34 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight" && lbList.length > 1) stepLB(1);
 });
 
+/* 맨 위 슬라이드 */
+if (heroMode === "slides" && slides.length > 1) {
+  const shots = [...document.querySelectorAll(".hs")];
+  const dots = [...document.querySelectorAll(".hs-dots button")];
+  let cur = slideStart, timer = null;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const go = (n) => {
+    cur = (n + shots.length) % shots.length;
+    shots.forEach((el, i) => el.classList.toggle("on", i === cur));
+    dots.forEach((el, i) => el.classList.toggle("on", i === cur));
+  };
+  const play = () => { clearInterval(timer); if (!still) timer = setInterval(() => go(cur + 1), (S.hero.slideSeconds || 5) * 1000); };
+  document.querySelector(".hs-prev").addEventListener("click", () => { go(cur - 1); play(); });
+  document.querySelector(".hs-next").addEventListener("click", () => { go(cur + 1); play(); });
+  dots.forEach((d) => d.addEventListener("click", () => { go(+d.dataset.i); play(); }));
+  const hero = document.getElementById("top");
+  hero.addEventListener("mouseenter", () => clearInterval(timer));
+  hero.addEventListener("mouseleave", play);
+  let sx = null;   // 휴대폰에서 옆으로 밀어 넘기기
+  hero.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener("touchend", (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); play(); }
+  });
+  play();
+}
+
 /* 사계절 단추 */
 if (on("seasons")) {
   const items = list(S.seasons.items);
@@ -431,6 +474,16 @@ if (on("seasons")) {
       img.classList.remove("fade");
     }, 220);
   }));
+}
+
+/* 화면 오른쪽 아래에서 손 흔드는 아이들 (누르면 맨 위로) */
+if (S.greeter && S.greeter.show && list(S.greeter.kids).length) {
+  const g = document.createElement("a");
+  g.className = "greeter"; g.href = "#top"; g.setAttribute("aria-label", "맨 위로");
+  g.innerHTML = `${S.greeter.text ? `<span class="gr-bubble">${esc(S.greeter.text)}</span>` : ""}
+    <span class="gr-kids">${S.greeter.kids.map((k, i) => `<img src="${esc(k)}" alt="" class="gr-k gr-k${i}">`).join("")}</span>`;
+  document.body.appendChild(g);
+  setTimeout(() => g.classList.add("show"), 900);
 }
 
 /* 마우스를 따라다니는 캐릭터 (마우스가 있는 컴퓨터에서만) */
