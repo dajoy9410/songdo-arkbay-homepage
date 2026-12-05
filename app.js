@@ -121,6 +121,28 @@ if (on("classes")) {
   });
 }
 
+/* ---------- 교직원 소개 ---------- */
+if (on("staffs")) {
+  const ageNo = (a) => String(a || "").replace(/[^0-9]/g, "");
+  const face = (p) => `<div class="sf-face${p.photo ? " has-photo" : ""}"><img src="${esc(p.photo || "images/cursor-tree.png")}" alt=""></div>`;
+  const d = S.staffs.director;
+  sections.push({
+    id: "staffs", menu: S.staffs.title,
+    html: `<section class="block" id="staffs"><div class="wrap">
+      ${head("🧑‍🏫", S.staffs.title, S.staffs.text)}
+      ${d ? `<div class="sf-director reveal">${face(d)}
+        <div><span class="sf-role">${esc(d.role)}</span><h4>${esc(d.name)}</h4>${d.text ? `<p>${esc(d.text)}</p>` : ""}</div>
+      </div>` : ""}
+      <div class="sf-grid">${list(S.staffs.teachers).map((t) => `<div class="sf-card a${esc(ageNo(t.age))} reveal">
+        ${face(t)}
+        <span class="sf-room">${esc(t.age)} · ${esc(t.room)}</span>
+        <h4>${t.name ? `${esc(t.name)} <small>선생님</small>` : "담임교사"}</h4>
+        ${t.text ? `<p>${esc(t.text)}</p>` : ""}
+      </div>`).join("")}</div>
+    </div></section>`,
+  });
+}
+
 /* ---------- 공간 둘러보기 ---------- */
 if (on("spaces")) sections.push({
   id: "spaces", menu: S.spaces.title,
@@ -443,7 +465,8 @@ if (heroMode === "slides" && slides.length > 1) {
   document.querySelector(".hs-prev").addEventListener("click", () => { go(cur - 1); play(); });
   document.querySelector(".hs-next").addEventListener("click", () => { go(cur + 1); play(); });
   dots.forEach((d) => d.addEventListener("click", () => { go(+d.dataset.i); play(); }));
-  const hero = document.getElementById("top");
+  // 마우스가 사진 액자 위에 있을 때만 잠시 멈춤
+  const hero = document.querySelector(".hero-slider") || document.getElementById("top");
   hero.addEventListener("mouseenter", () => clearInterval(timer));
   hero.addEventListener("mouseleave", play);
   let sx = null;   // 휴대폰에서 옆으로 밀어 넘기기

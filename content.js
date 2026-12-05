@@ -16,8 +16,8 @@ const SITE = {
   /* ---------- 화면 오른쪽 아래에서 손 흔드는 아이들 ---------- */
   greeter: {
     show: true,
-    kids: ["images/kid-1-boy.webp", "images/kid-1-girl.webp"],
-    text: "안녕하세요!",          // 말풍선 글자 (없으면 "" 로)
+    kids: ["images/mascot-sprout.webp", "images/mascot-tree.webp"],
+    text: "우리랑 같이 놀자!",          // 말풍선 글자 (없으면 "" 로)
   },
 
   /* ---------- 기본 정보 ---------- */
@@ -44,7 +44,7 @@ const SITE = {
     ],
     slideStyle: "side",                  // "side" = 글 옆 액자 안에서 넘어가기, "full" = 화면 가득
     slidesBySeason: true,                // 봄·여름·가을·겨울 4장이면 오늘 계절 사진부터 보여 줘요
-    slideSeconds: 5,                     // 한 장이 보이는 시간 (초)
+    slideSeconds: 3,                     // 한 장이 보이는 시간 (초)
     photo: "images/hero.jpg",            // 슬라이드도 캐릭터도 없을 때 화면 가득 나오는 사진
     character: "images/char-sign.jpg",   // 슬라이드가 없을 때 오른쪽에 나오는 캐릭터 그림
     title: "놀이로 자라는 아이들,\n따뜻하게 피어나는 하루",   // \n 은 줄바꿈
@@ -98,11 +98,9 @@ const SITE = {
   // 반 사진은 photos: ["images/파일이름.jpg", ...] 로 넣어요. 첫 장이 카드에 보이고, 누르면 나머지도 넘겨 볼 수 있어요
   classes: {
     show: true,
-    title: "반 소개 · 교직원",
+    title: "반 소개",
     text: "0세 두 반에서 시작해 2세 한 반까지, 다섯 반이 함께합니다.\n어릴수록 더 촘촘하게, 반마다 아이 수에 맞춘 교사 배치로 하루를 함께해요.",
-    staff: [
-      { role: "원장", name: "이미선", text: "어린이집 운영 총괄" },
-    ],
+    staff: [],   // 교직원은 아래 '교직원 소개' 칸에서 따로 소개해요
     rooms: [
       { age: "0세", name: "도담반", ratio: "교사 1 : 영아 3", teachers: ["", ""], photos: ["images/dodam-room.jpg"], text: "첫 만남의 반. 기고 만지며 세상을 처음 알아가는 아이들을 한 명 한 명 눈을 맞추며 돌봅니다." },
       { age: "0세", name: "소담반", ratio: "교사 1 : 영아 3", teachers: ["", "", ""], photos: ["images/sodam-room.jpg"], text: "낮잠과 이유식, 작은 손짓 하나까지. 아직 말이 서툰 아이의 하루를 살뜰히 살핍니다." },
@@ -111,6 +109,30 @@ const SITE = {
       { age: "2세", name: "별하반", ratio: "교사 1 : 영아 7", teachers: ["", "", ""], photos: ["images/byeolha-room.jpg", "images/byeolha-corner.jpg"], text: "'내가 해냈어요'가 자라는 반. 스스로 해보려는 마음을 한 걸음씩 지켜봅니다." },
     ],
     note: "반 구성과 교사 대 아동 비율은 학기마다 원아 인원과 운영 상황에 따라 조정될 수 있으며, 확정된 반은 입학 상담 때 자세히 안내드립니다.",
+  },
+
+  /* ---------- 교직원 소개 ---------- */
+  // 선생님 성함(name), 사진(photo: "images/파일이름.jpg"), 한마디(text)를 채워 주세요
+  // 사진이 없으면 나무 캐릭터가, 성함이 없으면 "담임교사"가 나와요
+  staffs: {
+    show: true,
+    title: "교직원 소개",
+    text: "아이들 곁에서 하루를 함께하는 선생님들을 소개합니다.",
+    director: { role: "원장", name: "이미선", photo: "", text: "어린이집 운영 총괄" },
+    teachers: [
+      { room: "도담반", age: "0세", name: "", photo: "", text: "" },
+      { room: "도담반", age: "0세", name: "", photo: "", text: "" },
+      { room: "소담반", age: "0세", name: "", photo: "", text: "" },
+      { room: "소담반", age: "0세", name: "", photo: "", text: "" },
+      { room: "소담반", age: "0세", name: "", photo: "", text: "" },
+      { room: "나래반", age: "1세", name: "", photo: "", text: "" },
+      { room: "나래반", age: "1세", name: "", photo: "", text: "" },
+      { room: "슬기반", age: "1세", name: "", photo: "", text: "" },
+      { room: "슬기반", age: "1세", name: "", photo: "", text: "" },
+      { room: "별하반", age: "2세", name: "", photo: "", text: "" },
+      { room: "별하반", age: "2세", name: "", photo: "", text: "" },
+      { room: "별하반", age: "2세", name: "", photo: "", text: "" },
+    ],
   },
 
   /* ---------- 공간 둘러보기 ---------- */
