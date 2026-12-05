@@ -20,6 +20,16 @@ const SITE = {
     text: "우리랑 같이 놀자!",          // 말풍선 글자 (없으면 "" 로)
   },
 
+  /* ---------- 새싹이 도우미 (오른쪽 아래 캐릭터를 누르면 열리는 안내 채팅) ---------- */
+  // 홈페이지에 적힌 내용으로 대답해요. 인공지능이 아니라서 없는 내용을 지어내지 않아요
+  chatbot: {
+    show: true,
+    name: "새싹이 도우미",
+    avatar: "images/mascot-sprout.webp",
+    hello: "안녕하세요! 저는 아크베이 새싹이예요 🌱\n궁금한 걸 골라 주시거나 짧게 적어 주세요.",
+    unknown: "앗, 그건 새싹이가 아직 잘 몰라요 😢\n선생님께 직접 물어봐 주시면 친절히 알려 드릴 거예요.",
+  },
+
   /* ---------- 기본 정보 ---------- */
   name: "송도아크베이어린이집",          // 어린이집 이름
   subName: "국공립",                    // 이름 앞 글자 (없으면 "" 로 비워두기)
@@ -43,7 +53,7 @@ const SITE = {
       { photo: "images/main-winter.jpg", alt: "겨울, 눈 쌓인 마당에서 노는 아이들" },
     ],
     slideStyle: "side",                  // "side" = 글 옆 액자 안에서 넘어가기, "full" = 화면 가득
-    slidesBySeason: true,                // 봄·여름·가을·겨울 4장이면 오늘 계절 사진부터 보여 줘요
+    slidesBySeason: false,               // true 로 바꾸면 오늘 계절 사진부터, false 면 첫 번째(봄)부터 보여 줘요
     slideSeconds: 3,                     // 한 장이 보이는 시간 (초)
     photo: "images/hero.jpg",            // 슬라이드도 캐릭터도 없을 때 화면 가득 나오는 사진
     character: "images/char-sign.jpg",   // 슬라이드가 없을 때 오른쪽에 나오는 캐릭터 그림
@@ -86,7 +96,7 @@ const SITE = {
         care: "스스로 탐색하고 표현할 수 있는 놀이 중심 환경을 꾸리고, 아이의 표현에 긍정적으로 응답하며 상호작용을 넓혀 줍니다.",
       },
       {
-        age: "2세반", rooms: "별하반", name: "나무리", kids: ["images/kid-2-boy.webp", "images/kid-2-girl.webp"], motto: "스스로 탐색하고 씩씩하게 성장하는 시기",
+        age: "2세반", rooms: "별하반", name: "나아무", kids: ["images/kid-2-boy.webp", "images/kid-2-girl.webp"], motto: "스스로 탐색하고 씩씩하게 성장하는 시기",
         trait: "자율성이 커지고 또래와 어울려 놀이하며, 생각하는 힘이 한 단계 넓어지는 시기예요.",
         care: "\"내가 해냈어요\"의 성취감을 격려하고 또래를 배려하는 마음을 함께 키워요. 아이마다 다른 수준에 맞춰 1:1로 인지 발달을 돕습니다.",
       },
@@ -118,7 +128,14 @@ const SITE = {
     show: true,
     title: "교직원 소개",
     text: "아이들 곁에서 하루를 함께하는 선생님들을 소개합니다.",
-    director: { role: "원장", name: "이미선", photo: "", text: "어린이집 운영 총괄" },
+    groupPhoto: "",          // 단체 사진 (넣으려면 "images/파일이름.jpg")
+    groupPhotoFull: "",
+    groupCaption: "국공립송도아크베이어린이집 선생님들",
+    // 맨 위에 같은 크기로 나란히 나오는 분들
+    leaders: [
+      { role: "원장", name: "이미선", photo: "", text: "어린이집 운영 총괄" },
+      { role: "원감", name: "이서연", photo: "", text: "" },
+    ],
     teachers: [
       { room: "도담반", age: "0세", name: "", photo: "", text: "" },
       { room: "도담반", age: "0세", name: "", photo: "", text: "" },
@@ -152,6 +169,8 @@ const SITE = {
     show: true,
     title: "어린이집 소개",
     photo: "images/char-building.jpg",
+    // 사진 아래에 더 보여 줄 사진 (누르면 full 사진이 크게 열려요)
+    morePhotos: [],
     headline: "아이의 첫 세계,\n놀이와 경험 속에서 따뜻하게 피어납니다",
     greeting:
       "안녕하십니까? 국공립송도아크베이어린이집 원장 이미선입니다. 사랑하는 아이가 가정이라는 울타리를 넘어 세상에 첫발을 내딛는 곳, 영아전문 국공립송도아크베이어린이집 홈페이지를 찾아주신 학부모님께 진심으로 감사드립니다.\n\n" +
@@ -160,6 +179,7 @@ const SITE = {
       "둘, 오감으로 오롯이 느끼는 경험 중심 교육\n" +
       "셋, 따뜻한 교감과 안심할 수 있는 보육 환경\n\n" +
       "아이들의 작은 손짓, 천진난만한 웃음소리가 저희 어린이집의 가장 큰 기쁨이자 보람입니다. 아이들이 저마다의 속도로 건강하고 행복하게 자라날 수 있도록, 학부모님과 긴밀히 소통하며 든든한 동반자가 되겠습니다.",
+    greetingShow: 0,   // 0 이면 인사말 전체가 보여요. 숫자를 넣으면 그 문단 수만 보이고 나머지는 "인사말 전체 보기"로 펼쳐요
     sign: "원장 이미선 드림",
     highlights: [
       { big: "2025. 7", small: "개원" },
@@ -174,7 +194,7 @@ const SITE = {
     show: true,
     title: "아크베이의 사계절",
     text: "봄, 여름, 가을, 겨울. 아이의 1년이 이 마당에서 자랍니다.",
-    // 봄 · 여름 · 가을 · 겨울 순서로 두면, 홈페이지를 연 날의 계절이 먼저 보입니다
+    startBySeason: false,   // true 면 홈페이지를 연 날의 계절부터, false 면 첫 번째(봄)부터 보여 줘요
     items: [
       { icon: "🌸", name: "봄", photo: "images/season-spring.jpg", text: "벚꽃이 내려앉은 정원에서, 아이들의 첫 산책이 시작됩니다." },
       { icon: "🌿", name: "여름", photo: "images/season-summer.jpg", text: "수국과 초록 그늘이 가득한 마당, 물놀이와 바깥놀이가 한창입니다." },
@@ -356,7 +376,7 @@ const SITE = {
     show: true,
     title: "오시는 길",
     text: "송도 워터프런트로, 관리동 1층에 있습니다. 통학차량은 운행하지 않습니다.",
-    mapImage: "images/map.jpg",   // 지도 그림 (누르면 아래 mapLink 지도가 새 창으로 열려요)
+    mapImage: "images/map-hd.jpg",   // 지도 그림 (누르면 아래 mapLink 지도가 새 창으로 열려요)
     mapLink: "https://map.kakao.com/?q=국공립송도아크베이어린이집",
     showMap: false,  // mapImage 를 비우고 true 로 하면 구글 지도가 바로 들어가요 (인터넷에 올린 홈페이지에서만)
   },

@@ -125,14 +125,21 @@ if (on("classes")) {
 if (on("staffs")) {
   const ageNo = (a) => String(a || "").replace(/[^0-9]/g, "");
   const face = (p) => `<div class="sf-face${p.photo ? " has-photo" : ""}"><img src="${esc(p.photo || "images/cursor-tree.png")}" alt=""></div>`;
-  const d = S.staffs.director;
+  const leaders = list(S.staffs.leaders).length ? S.staffs.leaders : (S.staffs.director ? [S.staffs.director] : []);
   sections.push({
     id: "staffs", menu: S.staffs.title,
     html: `<section class="block" id="staffs"><div class="wrap">
       ${head("🧑‍🏫", S.staffs.title, S.staffs.text)}
-      ${d ? `<div class="sf-director reveal">${face(d)}
+      ${S.staffs.groupPhoto ? `<figure class="sf-photo reveal">
+        <div class="zoomable" data-src="${esc(S.staffs.groupPhotoFull || S.staffs.groupPhoto)}" data-text="${esc(S.staffs.groupCaption || "")}">
+          <img src="${esc(S.staffs.groupPhoto)}" alt="${esc(S.staffs.groupCaption || "교직원 단체 사진")}">
+          <span class="zoom-hint">크게 보기 ⤢</span>
+        </div>
+        ${S.staffs.groupCaption ? `<figcaption>${esc(S.staffs.groupCaption)}</figcaption>` : ""}
+      </figure>` : ""}
+      ${leaders.length ? `<div class="sf-leaders">${leaders.map((d) => `<div class="sf-director reveal">${face(d)}
         <div><span class="sf-role">${esc(d.role)}</span><h4>${esc(d.name)}</h4>${d.text ? `<p>${esc(d.text)}</p>` : ""}</div>
-      </div>` : ""}
+      </div>`).join("")}</div>` : ""}
       <div class="sf-grid">${list(S.staffs.teachers).map((t) => `<div class="sf-card a${esc(ageNo(t.age))} reveal">
         ${face(t)}
         <span class="sf-room">${esc(t.age)} · ${esc(t.room)}</span>
@@ -161,10 +168,23 @@ if (on("about")) sections.push({
   html: `<section class="block" id="about"><div class="wrap">
     ${head("🏡", S.about.title)}
     <div class="about">
-      <div class="about-photo reveal"><img src="${esc(S.about.photo)}" alt="${esc(FULL)}"></div>
+      <div class="about-photos reveal">
+        <div class="about-photo"><img src="${esc(S.about.photo)}" alt="${esc(FULL)}"></div>
+        ${list(S.about.morePhotos).map((m) => `<figure class="about-more">
+          <div class="zoomable" data-src="${esc(m.full || m.photo)}" data-text="${esc(m.caption || "")}"><img src="${esc(m.photo)}" alt="${esc(m.caption || "")}"><span class="zoom-hint">크게 보기 ⤢</span></div>
+          ${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}
+        </figure>`).join("")}
+      </div>
       <div class="reveal">
         <h3>${esc(S.about.headline)}</h3>
-        <p class="greet">${esc(S.about.greeting)}</p>
+        ${(() => {
+          const paras = String(S.about.greeting || "").split(/\n\s*\n/);
+          const n = Math.max(1, S.about.greetingShow || paras.length);
+          const more = paras.slice(n);
+          return `<p class="greet">${esc(paras.slice(0, n).join("\n\n"))}</p>
+            ${more.length ? `<div class="greet-more" id="greetMore" hidden><p class="greet">${esc(more.join("\n\n"))}</p></div>
+            <button type="button" class="greet-btn" id="greetBtn" aria-expanded="false" aria-controls="greetMore">원장님 인사말 전체 보기 ▾</button>` : ""}`;
+        })()}
         <p class="sign">— ${esc(S.about.sign)}</p>
         <div class="highlights">${list(S.about.highlights).map((h) => `<div class="hl"><b>${esc(h.big)}</b><span>${esc(h.small)}</span></div>`).join("")}</div>
       </div>
@@ -177,7 +197,7 @@ let seasonStart = 0;
 if (on("seasons")) {
   const items = list(S.seasons.items);
   // 4장이 봄·여름·가을·겨울 순서면 오늘 날짜의 계절부터 보여 줍니다
-  if (items.length === 4) seasonStart = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][new Date().getMonth()];
+  if (items.length === 4 && S.seasons.startBySeason) seasonStart = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][new Date().getMonth()];
   const it = items[seasonStart];
   sections.push({
     id: "seasons", menu: "",
@@ -417,6 +437,16 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
+/* 원장님 인사말 펼치기 */
+const greetBtn = document.getElementById("greetBtn");
+if (greetBtn) greetBtn.addEventListener("click", () => {
+  const box = document.getElementById("greetMore");
+  const open = box.hidden;
+  box.hidden = !open;
+  greetBtn.setAttribute("aria-expanded", open);
+  greetBtn.textContent = open ? "접기 ▴" : "원장님 인사말 전체 보기 ▾";
+});
+
 /* 크게 보기 (여러 장이면 ‹ › 로 넘겨 보기) */
 const lb = document.getElementById("lightbox");
 lb.insertAdjacentHTML("beforeend", `<span class="lb-count"></span><button type="button" class="lb-btn lb-prev" aria-label="이전 사진">‹</button><button type="button" class="lb-btn lb-next" aria-label="다음 사진">›</button>`);
@@ -499,14 +529,109 @@ if (on("seasons")) {
   }));
 }
 
-/* 화면 오른쪽 아래에서 손 흔드는 아이들 (누르면 맨 위로) */
+/* 화면 오른쪽 아래에서 손 흔드는 아이들 (누르면 새싹이 도우미가 열려요) */
+const chatOn = S.chatbot && S.chatbot.show;
 if (S.greeter && S.greeter.show && list(S.greeter.kids).length) {
-  const g = document.createElement("a");
-  g.className = "greeter"; g.href = "#top"; g.setAttribute("aria-label", "맨 위로");
+  const g = document.createElement(chatOn ? "button" : "a");
+  g.className = "greeter";
+  if (chatOn) { g.type = "button"; g.setAttribute("aria-label", `${S.chatbot.name} 열기`); g.addEventListener("click", () => openChat()); }
+  else { g.href = "#top"; g.setAttribute("aria-label", "맨 위로"); }
   g.innerHTML = `${S.greeter.text ? `<span class="gr-bubble">${esc(S.greeter.text)}</span>` : ""}
     <span class="gr-kids">${S.greeter.kids.map((k, i) => `<img src="${esc(k)}" alt="" class="gr-k gr-k${i}">`).join("")}</span>`;
   document.body.appendChild(g);
   setTimeout(() => g.classList.add("show"), 900);
+}
+
+/* 새싹이 도우미: 홈페이지 내용으로 대답하는 안내 채팅 */
+function openChat() {
+  let box = document.getElementById("chat");
+  if (!box) box = buildChat();
+  box.hidden = false;
+  requestAnimationFrame(() => box.classList.add("open"));
+  setTimeout(() => box.querySelector(".ch-input").focus({ preventScroll: true }), 250);
+}
+function closeChat() {
+  const box = document.getElementById("chat");
+  if (!box) return;
+  box.classList.remove("open");
+  setTimeout(() => { box.hidden = true; }, 250);
+}
+function buildChat() {
+  const C = S.chatbot;
+  const phoneLine = `☎ ${S.phone}${S.phone2 ? `\n💬 ${S.phone2Label || ""} ${S.phone2}` : ""}`;
+  const faq = (word) => (list(S.faq && S.faq.items).find((q) => q.q.includes(word)) || {}).a || "";
+  // 주제마다: 단추 이름, 알아듣는 낱말, 대답 만들기
+  const topics = [
+    { label: "입학 상담", words: ["입학", "입소", "대기", "신청", "상담", "서류"], answer: () =>
+      `입소는 이렇게 진행돼요.\n${list(S.enroll.steps).map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n${S.enroll.note}`, link: S.links.waitlist ? { href: S.links.waitlist, text: "입소대기 신청하러 가기" } : null },
+    { label: "보육 시간", words: ["시간", "몇 시", "운영", "통합보육", "기본보육", "방학", "몇시"], answer: () =>
+      list(S.enroll.hours).map((h) => `• ${h.name}: ${h.time}`).join("\n") + (faq("보육 시간") ? `\n\n${faq("보육 시간")}` : "") },
+    { label: "보육료", words: ["보육료", "비용", "돈", "필요경비", "지원", "행복카드", "출석"], answer: () =>
+      `${String(S.fees.text || "").replace(/\n/g, " ")}\n\n${S.fees.attendTitle || "출석일수에 따른 지원"}\n${list(S.fees.attend).map(([a, b]) => `• ${a}: ${b}`).join("\n")}\n\n${S.fees.attendNote || ""}` },
+    { label: "반 구성", words: ["반", "나이", "연령", "몇 살", "개월", "정원", "교사"], answer: () =>
+      list(S.classes.rooms).map((r) => `• ${r.name} (${r.age}) ${r.ratio}`).join("\n") + (faq("몇 살") ? `\n\n${faq("몇 살")}` : "") },
+    { label: "특별 프로그램", words: ["프로그램", "특활", "특별활동", "영어", "발레", "체육", "음악", "로지코", "킨더로그", "독서"], answer: () =>
+      list(S.edu.programs).map((p) => `• ${p.name}${p.age ? ` (${p.age})` : ""}`).join("\n") },
+    { label: "알림장", words: ["알림장", "키즈노트", "사진", "소통"], answer: () => faq("알림장") },
+    { label: "급식·알레르기", words: ["급식", "밥", "식단", "간식", "알레르기", "식재료"], answer: () =>
+      faq("알레르기") || "좋은 식재료로 정성껏 급식을 준비해요." },
+    { label: "차량 운행", words: ["차량", "버스", "셔틀", "통학"], answer: () => faq("차량") },
+    { label: "오시는 길", words: ["위치", "주소", "어디", "오시는", "지도", "찾아"], answer: () =>
+      `${S.address}\n${S.location.text || ""}`, link: { href: S.location.mapLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(S.mapAddress || S.address)}`, text: "지도에서 보기" } },
+    { label: "전화 상담", words: ["전화", "연락", "번호", "카톡", "카카오", "문의"], answer: () =>
+      `언제든 편하게 연락 주세요.\n${phoneLine}` },
+  ];
+
+  const box = document.createElement("div");
+  box.id = "chat"; box.className = "chat"; box.hidden = true;
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-label", C.name);
+  box.innerHTML = `
+    <div class="ch-head">
+      <img src="${esc(C.avatar)}" alt="">
+      <div><b>${esc(C.name)}</b><small>홈페이지 안내 내용으로 대답해요</small></div>
+      <button type="button" class="ch-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="ch-body" aria-live="polite"></div>
+    <div class="ch-chips">${topics.map((t, i) => `<button type="button" data-i="${i}">${esc(t.label)}</button>`).join("")}</div>
+    <form class="ch-form"><input class="ch-input" type="text" placeholder="궁금한 점을 적어 주세요 (예: 보육 시간)" aria-label="질문 적기" maxlength="80"><button type="submit" aria-label="보내기">➤</button></form>`;
+  document.body.appendChild(box);
+  const body = box.querySelector(".ch-body");
+  const say = (who, text, link) => {
+    const m = document.createElement("div");
+    m.className = `ch-msg ${who}`;
+    m.innerHTML = `${esc(text)}${link ? `<a href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.text)} ↗</a>` : ""}`;
+    body.appendChild(m);
+    body.scrollTop = body.scrollHeight;
+  };
+  const reply = (t) => {
+    const typing = document.createElement("div");
+    typing.className = "ch-msg bot typing"; typing.textContent = "···";
+    body.appendChild(typing); body.scrollTop = body.scrollHeight;
+    setTimeout(() => {
+      typing.remove();
+      if (t) say("bot", t.answer() || C.unknown, t.link);
+      else say("bot", `${C.unknown}\n\n${phoneLine}`);
+    }, 450);
+  };
+  const find = (q) => {
+    const s = q.replace(/\s+/g, " ").trim();
+    let best = null, score = 0;
+    topics.forEach((t) => { const n = t.words.filter((w) => s.includes(w)).length; if (n > score) { score = n; best = t; } });
+    return best;
+  };
+  say("bot", C.hello);
+  box.querySelectorAll(".ch-chips button").forEach((b) => b.addEventListener("click", () => {
+    const t = topics[+b.dataset.i]; say("me", t.label); reply(t);
+  }));
+  box.querySelector(".ch-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = box.querySelector(".ch-input"); const q = inp.value.trim();
+    if (!q) return;
+    say("me", q); inp.value = ""; reply(find(q));
+  });
+  box.querySelector(".ch-close").addEventListener("click", closeChat);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) closeChat(); });
+  return box;
 }
 
 /* 마우스를 따라다니는 캐릭터 (마우스가 있는 컴퓨터에서만) */
