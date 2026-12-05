@@ -588,3 +588,9 @@ header.solid .quick-bar { border-top: 1px solid rgba(235, 228, 214, .7); }
   .q { font-size: 13.5px; padding: 5px 12px 5px 9px; }
   .q-ic { font-size: 14px; }
 }
+
+/* 긴 칸 제목이 휴대폰 화면 밖으로 나가지 않게 */
+@media (max-width: 600px) {
+  #about .sec-head h2 { font-size: min(30px, calc((100vw - 40px) / 13.5)); }
+  .sec-head h2 { overflow-wrap: anywhere; }
+}

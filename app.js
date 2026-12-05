@@ -164,7 +164,7 @@ if (on("spaces")) sections.push({
 
 /* ---------- 어린이집 소개 ---------- */
 if (on("about")) sections.push({
-  id: "about", menu: S.about.title, top: true,
+  id: "about", menu: S.about.menu || S.about.title, top: true,
   html: `<section class="block" id="about"><div class="wrap">
     ${head("🏡", S.about.title)}
     <div class="about">
