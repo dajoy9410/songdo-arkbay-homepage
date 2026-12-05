@@ -263,6 +263,10 @@ button.greeter { background: none; border: 0; padding: 0; cursor: pointer; font:
 .ch-msg.me { align-self: flex-end; background: var(--main); color: #fff; border-top-right-radius: 6px; }
 .ch-msg a { display: inline-block; margin-top: 8px; font-weight: 700; color: var(--main); }
 .ch-msg.typing { color: var(--text-soft); letter-spacing: 2px; }
+.ch-subs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; white-space: normal; }
+.ch-sub { font: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; transition: border-color .2s, color .2s; }
+.ch-sub:hover { border-color: var(--main); color: var(--main); }
+.ch-chips .ch-p { background: var(--main-soft); border-color: transparent; color: var(--main); font-weight: 700; }
 .ch-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--card); }
 .ch-chips button { flex: none; font: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
 .ch-chips button:hover { border-color: var(--main); color: var(--main); }

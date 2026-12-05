@@ -618,6 +618,14 @@ function buildChat() {
     { label: "전화 상담", words: ["전화", "연락", "번호", "카톡", "카카오", "문의"], answer: () =>
       `언제든 편하게 연락 주세요.\n${phoneLine}` },
   ];
+  // 양육 고민 (content.js 의 parenting)
+  const P = S.parenting && S.parenting.show ? S.parenting : null;
+  const pTopics = P ? list(P.topics).map((t) => ({ label: t.label, words: list(t.words), answer: () => t.answer })) : [];
+  const isUrgent = (q) => {
+    if (!P) return false;
+    const s = q.replace(/경기도/g, "");
+    return list(P.urgentWords).some((g) => list(g).every((w) => s.includes(w)));
+  };
 
   const box = document.createElement("div");
   box.id = "chat"; box.className = "chat"; box.hidden = true;
@@ -625,20 +633,22 @@ function buildChat() {
   box.innerHTML = `
     <div class="ch-head">
       <img src="${esc(C.avatar)}" alt="">
-      <div><b>${esc(C.name)}</b><small>홈페이지 안내 내용으로 대답해요</small></div>
+      <div><b>${esc(C.name)}</b><small>${P ? "어린이집 안내와 양육 고민에 대답해요" : "홈페이지 안내 내용으로 대답해요"}</small></div>
       <button type="button" class="ch-close" aria-label="닫기">✕</button>
     </div>
     <div class="ch-body" aria-live="polite"></div>
-    <div class="ch-chips">${topics.map((t, i) => `<button type="button" data-i="${i}">${esc(t.label)}</button>`).join("")}</div>
+    <div class="ch-chips">${P ? `<button type="button" class="ch-p" data-p="menu">${esc(P.label || "양육 고민")}</button>` : ""}${topics.map((t, i) => `<button type="button" data-i="${i}">${esc(t.label)}</button>`).join("")}</div>
     <form class="ch-form"><input class="ch-input" type="text" placeholder="궁금한 점을 적어 주세요 (예: 보육 시간)" aria-label="질문 적기" maxlength="80"><button type="submit" aria-label="보내기">➤</button></form>`;
   document.body.appendChild(box);
   const body = box.querySelector(".ch-body");
-  const say = (who, text, link) => {
+  const say = (who, text, link, subs) => {
     const m = document.createElement("div");
     m.className = `ch-msg ${who}`;
-    m.innerHTML = `${esc(text)}${link ? `<a href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.text)} ↗</a>` : ""}`;
+    m.innerHTML = `${esc(text)}${link ? `<a href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.text)} ↗</a>` : ""}${subs ? `<span class="ch-subs">${subs.map((t, i) => `<button type="button" class="ch-sub" data-s="${i}">${esc(t.label)}</button>`).join("")}</span>` : ""}`;
     body.appendChild(m);
-    body.scrollTop = body.scrollHeight;
+    // 새싹이의 긴 대답은 첫 줄부터 보이게
+    if (who === "bot") body.scrollTop += m.getBoundingClientRect().top - body.getBoundingClientRect().top - 10;
+    else body.scrollTop = body.scrollHeight;
   };
   const reply = (t) => {
     const typing = document.createElement("div");
@@ -646,20 +656,30 @@ function buildChat() {
     body.appendChild(typing); body.scrollTop = body.scrollHeight;
     setTimeout(() => {
       typing.remove();
-      if (t) say("bot", t.answer() || C.unknown, t.link);
+      if (t === "urgent") say("bot", P.urgent);
+      else if (t === "pmenu") say("bot", P.intro, null, pTopics);
+      else if (t) say("bot", t.answer() || C.unknown, t.link);
       else say("bot", `${C.unknown}\n\n${phoneLine}`);
     }, 450);
   };
   const find = (q) => {
     const s = q.replace(/\s+/g, " ").trim();
     let best = null, score = 0;
-    topics.forEach((t) => { const n = t.words.filter((w) => s.includes(w)).length; if (n > score) { score = n; best = t; } });
+    if (isUrgent(s)) return "urgent";
+    topics.concat(pTopics).forEach((t) => { const n = t.words.filter((w) => s.includes(w)).length; if (n > score) { score = n; best = t; } });
+    if (P && !pTopics.includes(best) && /양육|육아|키우|고민/.test(s)) return "pmenu";
     return best;
   };
   say("bot", C.hello);
   box.querySelectorAll(".ch-chips button").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.p) { say("me", P.label || "양육 고민"); reply("pmenu"); return; }
     const t = topics[+b.dataset.i]; say("me", t.label); reply(t);
   }));
+  body.addEventListener("click", (e) => {
+    const b = e.target.closest(".ch-sub");
+    if (!b) return;
+    const t = pTopics[+b.dataset.s]; say("me", t.label); reply(t);
+  });
   box.querySelector(".ch-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const inp = box.querySelector(".ch-input"); const q = inp.value.trim();
