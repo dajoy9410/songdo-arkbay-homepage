@@ -48,10 +48,10 @@ sections.push({
         <h1>${esc(S.hero.title)}</h1>
         <p>${esc(S.hero.text)}</p>
         ${list(S.hero.chips).length ? `<div class="chips">${S.hero.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
-        <div class="hero-btns">
-          ${on("enroll") ? `<a class="btn btn-main" href="#enroll">${esc(S.hero.button1)} 🌿</a>` : ""}
+        ${(on("enroll") && S.hero.button1) || S.hero.button2 ? `<div class="hero-btns">
+          ${on("enroll") && S.hero.button1 ? `<a class="btn btn-main" href="#enroll">${esc(S.hero.button1)} 🌿</a>` : ""}
           ${S.hero.button2 ? `<a class="btn btn-ghost" href="${esc(S.hero.button2Link || "#story")}">${esc(S.hero.button2)}</a>` : ""}
-        </div>
+        </div>` : ""}
       </div>
       ${heroMode === "split" ? `<div class="hero-char"><img src="${esc(S.hero.character)}" alt="${esc(FULL)} 캐릭터"></div>` : ""}
       ${sideSlides ? `<div class="hero-slider hero-slides">${slideBox()}</div>` : ""}
@@ -388,8 +388,14 @@ if (on("location")) {
   });
 }
 
-/* ---------- 화면에 그리기 ---------- */
+/* ---------- 화면에 그리기 (content.js 의 order 순서대로) ---------- */
+if (list(S.order).length) {
+  const rank = (id) => { const i = S.order.indexOf(id); return id === "top" ? -1 : i === -1 ? 999 : i; };
+  sections.sort((a, b) => rank(a.id) - rank(b.id));
+}
 document.getElementById("main").innerHTML = sections.map((s) => s.html).join("");
+const hint = document.querySelector(".scroll-hint");
+if (hint && sections[1]) hint.setAttribute("href", `#${sections[1].id}`);
 document.getElementById("navList").innerHTML = sections.filter((s) => s.menu)
   .map((s) => `<li${s.top ? ' class="top"' : ""}><a href="#${s.id}">${esc(s.menu)}</a></li>`).join("");
 
@@ -397,7 +403,34 @@ document.title = FULL;
 document.querySelector('meta[name="description"]').content = S.description;
 document.querySelector('meta[property="og:title"]').content = FULL;
 document.querySelector('meta[property="og:description"]').content = S.description;
-document.getElementById("brandName").textContent = [S.subName, S.name].filter(Boolean).join(" ");
+document.getElementById("brandName").textContent = S.headerName || [S.subName, S.name].filter(Boolean).join(" ");
+
+/* 사이트 이름 밑 바로가기 */
+if (S.quick && S.quick.show) {
+  const ids = sections.map((x) => x.id);
+  const items = list(S.quick.items).filter((q) => {
+    if (q.link === "chat") return S.chatbot && S.chatbot.show;
+    if (String(q.link).startsWith("#")) return ids.includes(q.link.slice(1));
+    return !!q.link;
+  });
+  if (items.length) {
+    const bar = document.createElement("div");
+    bar.className = "quick-bar";
+    bar.innerHTML = `<div class="wrap"><ul class="quick" aria-label="바로가기">${items.map((q, i) => {
+      const inner = `<span class="q-ic" aria-hidden="true">${esc(q.icon || "")}</span>${esc(q.label)}`;
+      const cls = `q q${i % 7}`;
+      if (q.link === "chat") return `<li><button type="button" class="${cls}" data-chat>${inner}</button></li>`;
+      const ext = !String(q.link).startsWith("#");
+      return `<li><a class="${cls}" href="${esc(q.link)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${inner}${ext ? '<span class="q-ext" aria-label="새 창">↗</span>' : ""}</a></li>`;
+    }).join("")}</ul></div>`;
+    document.getElementById("header").appendChild(bar);
+    document.body.classList.add("has-quick");
+    bar.addEventListener("click", (e) => {
+      if (e.target.closest("[data-chat]")) openChat();
+      if (e.target.closest(".q")) { const n = document.getElementById("nav"); n.classList.remove("open"); document.getElementById("menuBtn").textContent = "☰"; }
+    });
+  }
+}
 document.getElementById("brandSub").textContent = "";
 if (S.logo) {
   const bl = document.getElementById("brandLogo");
@@ -416,6 +449,10 @@ document.getElementById("footLinks").innerHTML = Object.entries(S.links)
 
 /* ---------- 움직임 ---------- */
 const header = document.getElementById("header");
+const setHead = () => document.documentElement.style.setProperty("--head-h", `${header.offsetHeight}px`);
+setHead();
+window.addEventListener("resize", setHead);
+if (document.fonts) document.fonts.ready.then(setHead);
 const onScroll = () => header.classList.toggle("solid", split || window.scrollY > 60);
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
